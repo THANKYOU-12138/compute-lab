@@ -1,0 +1,29 @@
+name: compute
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: 'Script under jobs/ to run'
+        required: true
+        default: 'smoke.py'
+      args:
+        description: 'Arguments for the script'
+        required: false
+        default: ''
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run job
+        shell: bash
+        run: |
+          mkdir -p results
+          set -o pipefail
+          python3 "jobs/${{ inputs.script }}" ${{ inputs.args }} 2>&1 | tee results/output.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-${{ github.run_id }}
+          path: results/
