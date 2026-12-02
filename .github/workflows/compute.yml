@@ -21,7 +21,10 @@ jobs:
         run: |
           mkdir -p results
           set -o pipefail
-          python3 "jobs/${{ inputs.script }}" ${{ inputs.args }} 2>&1 | tee results/output.txt
+          case "${{ inputs.script }}" in
+            *.mjs|*.js) node "jobs/${{ inputs.script }}" ${{ inputs.args }} 2>&1 | tee results/output.txt ;;
+            *) python3 "jobs/${{ inputs.script }}" ${{ inputs.args }} 2>&1 | tee results/output.txt ;;
+          esac
       - uses: actions/upload-artifact@v4
         if: always()
         with:
