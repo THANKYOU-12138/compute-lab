@@ -16,7 +16,7 @@ def main():
     except OSError:
         pass
     print("cores:", os.cpu_count())
-    N = 60000
+    import sys; N = int(sys.argv[1]) if len(sys.argv) > 1 else 60000
     t0 = time.time(); work(N); t1 = time.time()
     print(f"single-core: {N} chained sha256 in {t1-t0:.2f}s")
     with mp.Pool(4) as p:
